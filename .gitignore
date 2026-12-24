@@ -1,0 +1,15 @@
+# Dependency and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment files (never commit real secrets or local overrides)
+.env
+.env.*.local
+
+# Logs and OS/editor noise
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
