@@ -8,10 +8,22 @@ export interface EnvConfig {
   mongodbUri: string;
   mongodbDbName: string;
   firebaseServiceAccountPath: string;
+  staffUids: ReadonlySet<string>;
 }
 
 const VALID_NODE_ENVS: readonly NodeEnv[] = ['development', 'production', 'test'];
 const DEFAULT_FIREBASE_SERVICE_ACCOUNT_PATH = '.envsecrets/firebase-service-account.json';
+
+function parseStaffUids(raw: string | undefined): ReadonlySet<string> {
+  if (!raw) return new Set();
+
+  return new Set(
+    raw
+      .split(',')
+      .map((uid) => uid.trim())
+      .filter((uid) => uid.length > 0),
+  );
+}
 
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
   const rawPort = source.PORT ?? '3000';
@@ -51,6 +63,7 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
     mongodbUri,
     mongodbDbName,
     firebaseServiceAccountPath,
+    staffUids: parseStaffUids(source.STAFF_UIDS),
   };
 }
 

@@ -1,5 +1,14 @@
 import { MongoClient, type Db } from 'mongodb';
 
+export function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+}
+
 export interface Database {
   readonly db: Db;
   ping(): Promise<void>;

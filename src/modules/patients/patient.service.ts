@@ -1,8 +1,8 @@
-import {
-  isDuplicateKeyError,
-  type PatientDocument,
-  type PatientDocumentUpdate,
-  type PatientRepository,
+import { isDuplicateKeyError } from '../../config/database.js';
+import type {
+  PatientDocument,
+  PatientDocumentUpdate,
+  PatientRepository,
 } from './patient.repository.js';
 import {
   DuplicatePatientProfileError,

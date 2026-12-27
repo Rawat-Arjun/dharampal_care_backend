@@ -18,7 +18,34 @@ describe('environment configuration', () => {
       mongodbUri: 'mongodb://localhost:27017',
       mongodbDbName: 'dharampal_test',
       firebaseServiceAccountPath: '.envsecrets/firebase-service-account.json',
+      staffUids: new Set(),
     });
+    assert.equal(config.staffUids.size, 0);
+  });
+
+  it('parses a comma-separated staff UID allowlist and ignores blanks', () => {
+    const config = parseEnv({
+      MONGODB_URI: 'mongodb://localhost:27017',
+      MONGODB_DB_NAME: 'dharampal_test',
+      STAFF_UIDS: ' staff-1, staff-2 ,, staff-1 , ',
+    });
+
+    assert.deepEqual([...config.staffUids].sort(), ['staff-1', 'staff-2']);
+    assert.equal(config.staffUids.has('patient-1'), false);
+  });
+
+  it('defaults the staff allowlist to empty when STAFF_UIDS is unset or blank', () => {
+    for (const source of [
+      { MONGODB_URI: 'mongodb://localhost:27017', MONGODB_DB_NAME: 'dharampal_test' },
+      {
+        MONGODB_URI: 'mongodb://localhost:27017',
+        MONGODB_DB_NAME: 'dharampal_test',
+        STAFF_UIDS: '   ',
+      },
+    ]) {
+      const config = parseEnv(source);
+      assert.equal(config.staffUids.size, 0);
+    }
   });
 
   it('reads a custom Firebase service account path', () => {

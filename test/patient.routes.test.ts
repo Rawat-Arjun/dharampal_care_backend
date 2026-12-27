@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it, mock } from 'node:test';
 import { buildApp } from '../src/app.js';
 import type { TokenVerifier, VerifiedToken } from '../src/middleware/auth.js';
+import { createMockDoctorService } from './helpers.js';
 import type { PatientService } from '../src/modules/patients/patient.service.js';
 import {
   DuplicatePatientProfileError,
@@ -70,6 +71,8 @@ function setup(overrides: Partial<PatientHandlers> = {}) {
     database: { ping: async () => undefined },
     auth,
     patients,
+    doctors: createMockDoctorService(),
+    staffUids: new Set(),
   });
 
   return { app, createProfile, getProfile, updateProfile, verifyIdToken };

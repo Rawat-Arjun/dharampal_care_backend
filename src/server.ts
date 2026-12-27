@@ -3,23 +3,32 @@ import { connectDatabase, redactMongoError, type Database } from './config/datab
 import { env } from './config/env.js';
 import { initializeFirebase } from './config/firebase.js';
 import type { TokenVerifier } from './middleware/auth.js';
+import { MongoDoctorRepository } from './modules/doctors/doctor.repository.js';
+import { DoctorManagementService, type DoctorService } from './modules/doctors/doctor.service.js';
 import { MongoPatientRepository } from './modules/patients/patient.repository.js';
 import { PatientProfileService, type PatientService } from './modules/patients/patient.service.js';
 
 const HOST = '0.0.0.0';
 
-async function initializeDatabase(): Promise<{ database: Database; patients: PatientService }> {
+async function initializeDatabase(): Promise<{
+  database: Database;
+  patients: PatientService;
+  doctors: DoctorService;
+}> {
   const database = await connectDatabase({
     uri: env.mongodbUri,
     dbName: env.mongodbDbName,
   });
 
   try {
-    const repository = new MongoPatientRepository(database.db);
-    await repository.ensureIndexes();
+    const patientRepository = new MongoPatientRepository(database.db);
+    const doctorRepository = new MongoDoctorRepository(database.db);
+    await Promise.all([patientRepository.ensureIndexes(), doctorRepository.ensureIndexes()]);
+
     return {
       database,
-      patients: new PatientProfileService(repository),
+      patients: new PatientProfileService(patientRepository),
+      doctors: new DoctorManagementService(doctorRepository),
     };
   } catch (error) {
     await database.close().catch(() => undefined);
@@ -40,8 +49,9 @@ async function start(): Promise<void> {
 
   let database: Database;
   let patients: PatientService;
+  let doctors: DoctorService;
   try {
-    ({ database, patients } = await initializeDatabase());
+    ({ database, patients, doctors } = await initializeDatabase());
   } catch (error) {
     console.error(
       `Failed to initialize MongoDB: ${redactMongoError(error, env.mongodbUri)}`,
@@ -49,7 +59,13 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 
-  const app = buildApp({ database, auth, patients });
+  const app = buildApp({
+    database,
+    auth,
+    patients,
+    doctors,
+    staffUids: env.staffUids,
+  });
   let shuttingDown = false;
 
   async function shutdown(signal: NodeJS.Signals): Promise<void> {
@@ -79,7 +95,7 @@ async function start(): Promise<void> {
   try {
     await app.listen({ host: HOST, port: env.port });
     app.log.info('Connected to MongoDB');
-    app.log.info('Patient profile indexes ensured');
+    app.log.info('Database indexes ensured');
     app.log.info('Firebase Admin initialized');
   } catch (error) {
     app.log.error(error, 'Failed to start server');
