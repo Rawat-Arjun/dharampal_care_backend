@@ -7,9 +7,11 @@ export interface EnvConfig {
   nodeEnv: NodeEnv;
   mongodbUri: string;
   mongodbDbName: string;
+  firebaseServiceAccountPath: string;
 }
 
 const VALID_NODE_ENVS: readonly NodeEnv[] = ['development', 'production', 'test'];
+const DEFAULT_FIREBASE_SERVICE_ACCOUNT_PATH = '.envsecrets/firebase-service-account.json';
 
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
   const rawPort = source.PORT ?? '3000';
@@ -40,11 +42,15 @@ export function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
     throw new Error('MONGODB_DB_NAME is required.');
   }
 
+  const firebaseServiceAccountPath =
+    source.FIREBASE_SERVICE_ACCOUNT_PATH?.trim() || DEFAULT_FIREBASE_SERVICE_ACCOUNT_PATH;
+
   return {
     port,
     nodeEnv: rawNodeEnv as NodeEnv,
     mongodbUri,
     mongodbDbName,
+    firebaseServiceAccountPath,
   };
 }
 

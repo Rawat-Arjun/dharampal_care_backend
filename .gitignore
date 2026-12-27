@@ -6,6 +6,7 @@ dist/
 # Environment files (never commit real secrets or local overrides)
 .env
 .env.*.local
+.envsecrets/
 
 # Logs and OS/editor noise
 *.log

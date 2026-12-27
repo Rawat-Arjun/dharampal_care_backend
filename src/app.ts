@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { createAuthMiddleware, type TokenVerifier } from './middleware/auth.js';
 
 export interface DatabaseHealthCheck {
   ping(): Promise<void>;
@@ -6,9 +7,10 @@ export interface DatabaseHealthCheck {
 
 export interface AppDependencies {
   database: DatabaseHealthCheck;
+  auth: TokenVerifier;
 }
 
-export function buildApp({ database }: AppDependencies): FastifyInstance {
+export function buildApp({ database, auth }: AppDependencies): FastifyInstance {
   const app = Fastify({
     logger: true,
   });
@@ -42,6 +44,19 @@ export function buildApp({ database }: AppDependencies): FastifyInstance {
       });
     }
   });
+
+  app.get(
+    '/auth/protected-test',
+    { preHandler: createAuthMiddleware(auth) },
+    async (request) => {
+      return {
+        status: 'ok',
+        message: 'Authentication successful',
+        user: request.authUser,
+        timestamp: new Date().toISOString(),
+      };
+    },
+  );
 
   return app;
 }

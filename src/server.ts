@@ -1,12 +1,23 @@
 import { buildApp } from './app.js';
 import { connectDatabase, redactMongoError, type Database } from './config/database.js';
 import { env } from './config/env.js';
+import { initializeFirebase } from './config/firebase.js';
+import type { TokenVerifier } from './middleware/auth.js';
 
 const HOST = '0.0.0.0';
 
 async function start(): Promise<void> {
-  let database: Database;
+  let auth: TokenVerifier;
+  try {
+    auth = initializeFirebase(env.firebaseServiceAccountPath);
+  } catch (error) {
+    console.error(
+      error instanceof Error ? error.message : 'Failed to initialize Firebase Admin.',
+    );
+    process.exit(1);
+  }
 
+  let database: Database;
   try {
     database = await connectDatabase({
       uri: env.mongodbUri,
@@ -19,7 +30,7 @@ async function start(): Promise<void> {
     process.exit(1);
   }
 
-  const app = buildApp({ database });
+  const app = buildApp({ database, auth });
   let shuttingDown = false;
 
   async function shutdown(signal: NodeJS.Signals): Promise<void> {
@@ -49,6 +60,7 @@ async function start(): Promise<void> {
   try {
     await app.listen({ host: HOST, port: env.port });
     app.log.info('Connected to MongoDB');
+    app.log.info('Firebase Admin initialized');
   } catch (error) {
     app.log.error(error, 'Failed to start server');
     await database.close().catch(() => undefined);

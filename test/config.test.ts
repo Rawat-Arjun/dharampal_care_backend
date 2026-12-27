@@ -17,7 +17,18 @@ describe('environment configuration', () => {
       nodeEnv: 'test',
       mongodbUri: 'mongodb://localhost:27017',
       mongodbDbName: 'dharampal_test',
+      firebaseServiceAccountPath: '.envsecrets/firebase-service-account.json',
     });
+  });
+
+  it('reads a custom Firebase service account path', () => {
+    const config = parseEnv({
+      MONGODB_URI: 'mongodb://localhost:27017',
+      MONGODB_DB_NAME: 'dharampal_test',
+      FIREBASE_SERVICE_ACCOUNT_PATH: ' /secure/firebase.json ',
+    });
+
+    assert.equal(config.firebaseServiceAccountPath, '/secure/firebase.json');
   });
 
   it('rejects a missing MONGODB_URI without echoing secrets', () => {
