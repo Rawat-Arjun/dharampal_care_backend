@@ -9,6 +9,13 @@ import type { DoctorService } from '../src/modules/doctors/doctor.service.js';
 import type { CreateDoctorInput, Doctor, UpdateDoctorInput } from '../src/modules/doctors/doctor.types.js';
 import type { PatientProfile } from '../src/modules/patients/patient.types.js';
 import type { PatientService } from '../src/modules/patients/patient.service.js';
+import type { QueueService } from '../src/modules/queue/queue.service.js';
+import type {
+  CreateQueueEntryInput,
+  ListQueueEntriesFilters,
+  QueueEntry,
+  QueueStatusView,
+} from '../src/modules/queue/queue.types.js';
 
 export function createMockPatientService() {
   return {
@@ -70,4 +77,46 @@ export function createMockAppointmentService() {
       },
     ),
   } satisfies AppointmentService;
+}
+
+export function createMockQueueService() {
+  return {
+    createQueueEntry: mock.fn(async (_input: CreateQueueEntryInput): Promise<QueueEntry> => {
+      throw new Error('QueueService.createQueueEntry not stubbed');
+    }),
+    listQueueEntries: mock.fn(
+      async (_filters: ListQueueEntriesFilters): Promise<QueueEntry[]> => {
+        throw new Error('QueueService.listQueueEntries not stubbed');
+      },
+    ),
+    getQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.getQueueEntry not stubbed');
+    }),
+    callQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.callQueueEntry not stubbed');
+    }),
+    serveQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.serveQueueEntry not stubbed');
+    }),
+    completeQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.completeQueueEntry not stubbed');
+    }),
+    skipQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.skipQueueEntry not stubbed');
+    }),
+    cancelQueueEntry: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.cancelQueueEntry not stubbed');
+    }),
+    markQueueEntryEmergency: mock.fn(async (_queueEntryId: string): Promise<QueueEntry> => {
+      throw new Error('QueueService.markQueueEntryEmergency not stubbed');
+    }),
+    listMyActiveQueueEntries: mock.fn(async (_firebaseUid: string): Promise<QueueEntry[]> => {
+      throw new Error('QueueService.listMyActiveQueueEntries not stubbed');
+    }),
+    getMyQueueStatus: mock.fn(
+      async (_firebaseUid: string, _queueEntryId: string): Promise<QueueStatusView> => {
+        throw new Error('QueueService.getMyQueueStatus not stubbed');
+      },
+    ),
+  } satisfies QueueService;
 }

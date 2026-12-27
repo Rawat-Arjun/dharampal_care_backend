@@ -14,7 +14,7 @@ import {
 } from '../src/modules/appointments/appointment.types.js';
 import { DoctorNotFoundError } from '../src/modules/doctors/doctor.types.js';
 import { PatientProfileNotFoundError } from '../src/modules/patients/patient.types.js';
-import { createMockDoctorService, createMockPatientService } from './helpers.js';
+import { createMockDoctorService, createMockPatientService, createMockQueueService } from './helpers.js';
 
 const STAFF_UID = 'firebase-staff-uid';
 const PATIENT_UID = 'firebase-patient-uid';
@@ -108,6 +108,7 @@ function setup(options: { staffUids?: ReadonlySet<string>; overrides?: Partial<A
     patients: createMockPatientService(),
     doctors: createMockDoctorService(),
     appointments,
+    queue: createMockQueueService(),
     staffUids: options.staffUids ?? new Set([STAFF_UID]),
   });
 

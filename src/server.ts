@@ -12,6 +12,8 @@ import { MongoDoctorRepository } from './modules/doctors/doctor.repository.js';
 import { DoctorManagementService, type DoctorService } from './modules/doctors/doctor.service.js';
 import { MongoPatientRepository } from './modules/patients/patient.repository.js';
 import { PatientProfileService, type PatientService } from './modules/patients/patient.service.js';
+import { MongoQueueRepository } from './modules/queue/queue.repository.js';
+import { QueueManagementService, type QueueService } from './modules/queue/queue.service.js';
 
 const HOST = '0.0.0.0';
 
@@ -20,6 +22,7 @@ async function initializeDatabase(): Promise<{
   patients: PatientService;
   doctors: DoctorService;
   appointments: AppointmentService;
+  queue: QueueService;
 }> {
   const database = await connectDatabase({
     uri: env.mongodbUri,
@@ -30,19 +33,23 @@ async function initializeDatabase(): Promise<{
     const patientRepository = new MongoPatientRepository(database.db);
     const doctorRepository = new MongoDoctorRepository(database.db);
     const appointmentRepository = new MongoAppointmentRepository(database.db);
+    const queueRepository = new MongoQueueRepository(database.db);
     await Promise.all([
       patientRepository.ensureIndexes(),
       doctorRepository.ensureIndexes(),
       appointmentRepository.ensureIndexes(),
+      queueRepository.ensureIndexes(),
     ]);
 
     const patients = new PatientProfileService(patientRepository);
+    const doctors = new DoctorManagementService(doctorRepository);
 
     return {
       database,
       patients,
-      doctors: new DoctorManagementService(doctorRepository),
+      doctors,
       appointments: new AppointmentManagementService(appointmentRepository, patients),
+      queue: new QueueManagementService(queueRepository, doctors, patients),
     };
   } catch (error) {
     await database.close().catch(() => undefined);
@@ -65,8 +72,9 @@ async function start(): Promise<void> {
   let patients: PatientService;
   let doctors: DoctorService;
   let appointments: AppointmentService;
+  let queue: QueueService;
   try {
-    ({ database, patients, doctors, appointments } = await initializeDatabase());
+    ({ database, patients, doctors, appointments, queue } = await initializeDatabase());
   } catch (error) {
     console.error(
       `Failed to initialize MongoDB: ${redactMongoError(error, env.mongodbUri)}`,
@@ -80,6 +88,7 @@ async function start(): Promise<void> {
     patients,
     doctors,
     appointments,
+    queue,
     staffUids: env.staffUids,
   });
   let shuttingDown = false;

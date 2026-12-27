@@ -6,6 +6,8 @@ import { registerDoctorRoutes } from './modules/doctors/doctor.routes.js';
 import type { DoctorService } from './modules/doctors/doctor.service.js';
 import { registerPatientRoutes } from './modules/patients/patient.routes.js';
 import type { PatientService } from './modules/patients/patient.service.js';
+import { registerQueueRoutes } from './modules/queue/queue.routes.js';
+import type { QueueService } from './modules/queue/queue.service.js';
 
 function describeValidationError(error: FastifyError): string {
   const issue = error.validation?.[0];
@@ -36,6 +38,7 @@ export interface AppDependencies {
   patients: PatientService;
   doctors: DoctorService;
   appointments: AppointmentService;
+  queue: QueueService;
   staffUids: ReadonlySet<string>;
 }
 
@@ -45,6 +48,7 @@ export function buildApp({
   patients,
   doctors,
   appointments,
+  queue,
   staffUids,
 }: AppDependencies): FastifyInstance {
   const app = Fastify({
@@ -119,6 +123,7 @@ export function buildApp({
   registerPatientRoutes(app, { auth, patients });
   registerDoctorRoutes(app, { auth, staffUids, doctors });
   registerAppointmentRoutes(app, { auth, staffUids, appointments });
+  registerQueueRoutes(app, { auth, staffUids, queue });
 
   return app;
 }
