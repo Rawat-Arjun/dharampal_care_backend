@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it, mock } from 'node:test';
 import { buildApp } from '../src/app.js';
 import type { TokenVerifier, VerifiedToken } from '../src/middleware/auth.js';
+import { createMockPatientService } from './helpers.js';
 
 const database = { ping: async () => undefined };
 
@@ -20,7 +21,7 @@ const decodedToken: VerifiedToken = {
 describe('GET /auth/protected-test', () => {
   const verifyIdToken = mock.fn(async (_token: string) => decodedToken);
   const auth: TokenVerifier = { verifyIdToken };
-  const app = buildApp({ database, auth });
+  const app = buildApp({ database, auth, patients: createMockPatientService() });
 
   after(async () => {
     await app.close();
@@ -62,6 +63,7 @@ describe('GET /auth/protected-test', () => {
     const failingApp = buildApp({
       database,
       auth: { verifyIdToken: failingVerifier },
+      patients: createMockPatientService(),
     });
 
     try {

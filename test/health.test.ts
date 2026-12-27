@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, it, mock } from 'node:test';
 import { buildApp } from '../src/app.js';
+import { createMockPatientService } from './helpers.js';
 
 const auth = {
   verifyIdToken: async () => ({ uid: 'test-user' }),
@@ -8,7 +9,7 @@ const auth = {
 
 describe('health endpoints', () => {
   const ping = mock.fn(async () => undefined);
-  const app = buildApp({ database: { ping }, auth });
+  const app = buildApp({ database: { ping }, auth, patients: createMockPatientService() });
 
   after(async () => {
     await app.close();
@@ -51,7 +52,11 @@ describe('health endpoints', () => {
     const failingPing = mock.fn(async () => {
       throw new Error('connection refused');
     });
-    const failingApp = buildApp({ database: { ping: failingPing }, auth });
+    const failingApp = buildApp({
+      database: { ping: failingPing },
+      auth,
+      patients: createMockPatientService(),
+    });
 
     try {
       const response = await failingApp.inject({

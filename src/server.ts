@@ -3,8 +3,29 @@ import { connectDatabase, redactMongoError, type Database } from './config/datab
 import { env } from './config/env.js';
 import { initializeFirebase } from './config/firebase.js';
 import type { TokenVerifier } from './middleware/auth.js';
+import { MongoPatientRepository } from './modules/patients/patient.repository.js';
+import { PatientProfileService, type PatientService } from './modules/patients/patient.service.js';
 
 const HOST = '0.0.0.0';
+
+async function initializeDatabase(): Promise<{ database: Database; patients: PatientService }> {
+  const database = await connectDatabase({
+    uri: env.mongodbUri,
+    dbName: env.mongodbDbName,
+  });
+
+  try {
+    const repository = new MongoPatientRepository(database.db);
+    await repository.ensureIndexes();
+    return {
+      database,
+      patients: new PatientProfileService(repository),
+    };
+  } catch (error) {
+    await database.close().catch(() => undefined);
+    throw error;
+  }
+}
 
 async function start(): Promise<void> {
   let auth: TokenVerifier;
@@ -18,19 +39,17 @@ async function start(): Promise<void> {
   }
 
   let database: Database;
+  let patients: PatientService;
   try {
-    database = await connectDatabase({
-      uri: env.mongodbUri,
-      dbName: env.mongodbDbName,
-    });
+    ({ database, patients } = await initializeDatabase());
   } catch (error) {
     console.error(
-      `Failed to connect to MongoDB: ${redactMongoError(error, env.mongodbUri)}`,
+      `Failed to initialize MongoDB: ${redactMongoError(error, env.mongodbUri)}`,
     );
     process.exit(1);
   }
 
-  const app = buildApp({ database, auth });
+  const app = buildApp({ database, auth, patients });
   let shuttingDown = false;
 
   async function shutdown(signal: NodeJS.Signals): Promise<void> {
@@ -60,6 +79,7 @@ async function start(): Promise<void> {
   try {
     await app.listen({ host: HOST, port: env.port });
     app.log.info('Connected to MongoDB');
+    app.log.info('Patient profile indexes ensured');
     app.log.info('Firebase Admin initialized');
   } catch (error) {
     app.log.error(error, 'Failed to start server');
