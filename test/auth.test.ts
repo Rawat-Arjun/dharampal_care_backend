@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it, mock } from 'node:test';
 import { buildApp } from '../src/app.js';
 import type { TokenVerifier, VerifiedToken } from '../src/middleware/auth.js';
-import { createMockDoctorService, createMockPatientService } from './helpers.js';
+import { createMockAppointmentService, createMockDoctorService, createMockPatientService } from './helpers.js';
 
 const database = { ping: async () => undefined };
 
@@ -26,6 +26,7 @@ describe('GET /auth/protected-test', () => {
     auth,
     patients: createMockPatientService(),
     doctors: createMockDoctorService(),
+    appointments: createMockAppointmentService(),
     staffUids: new Set(),
   });
 
@@ -71,6 +72,7 @@ describe('GET /auth/protected-test', () => {
       auth: { verifyIdToken: failingVerifier },
       patients: createMockPatientService(),
       doctors: createMockDoctorService(),
+      appointments: createMockAppointmentService(),
       staffUids: new Set(),
     });
 

@@ -11,7 +11,7 @@ import {
   type Doctor,
   type UpdateDoctorInput,
 } from '../src/modules/doctors/doctor.types.js';
-import { createMockPatientService } from './helpers.js';
+import { createMockAppointmentService, createMockPatientService } from './helpers.js';
 
 const STAFF_UID = 'firebase-staff-uid';
 const PATIENT_UID = 'firebase-patient-uid';
@@ -74,6 +74,7 @@ function setup(options: { staffUids?: ReadonlySet<string>; overrides?: Partial<D
     auth,
     patients: createMockPatientService(),
     doctors,
+    appointments: createMockAppointmentService(),
     staffUids: options.staffUids ?? new Set([STAFF_UID]),
   });
 

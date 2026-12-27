@@ -1,5 +1,7 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { createAuthMiddleware, type TokenVerifier } from './middleware/auth.js';
+import { registerAppointmentRoutes } from './modules/appointments/appointment.routes.js';
+import type { AppointmentService } from './modules/appointments/appointment.service.js';
 import { registerDoctorRoutes } from './modules/doctors/doctor.routes.js';
 import type { DoctorService } from './modules/doctors/doctor.service.js';
 import { registerPatientRoutes } from './modules/patients/patient.routes.js';
@@ -33,6 +35,7 @@ export interface AppDependencies {
   auth: TokenVerifier;
   patients: PatientService;
   doctors: DoctorService;
+  appointments: AppointmentService;
   staffUids: ReadonlySet<string>;
 }
 
@@ -41,6 +44,7 @@ export function buildApp({
   auth,
   patients,
   doctors,
+  appointments,
   staffUids,
 }: AppDependencies): FastifyInstance {
   const app = Fastify({
@@ -114,6 +118,7 @@ export function buildApp({
 
   registerPatientRoutes(app, { auth, patients });
   registerDoctorRoutes(app, { auth, staffUids, doctors });
+  registerAppointmentRoutes(app, { auth, staffUids, appointments });
 
   return app;
 }

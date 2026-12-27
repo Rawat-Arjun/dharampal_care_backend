@@ -3,6 +3,11 @@ import { connectDatabase, redactMongoError, type Database } from './config/datab
 import { env } from './config/env.js';
 import { initializeFirebase } from './config/firebase.js';
 import type { TokenVerifier } from './middleware/auth.js';
+import { MongoAppointmentRepository } from './modules/appointments/appointment.repository.js';
+import {
+  AppointmentManagementService,
+  type AppointmentService,
+} from './modules/appointments/appointment.service.js';
 import { MongoDoctorRepository } from './modules/doctors/doctor.repository.js';
 import { DoctorManagementService, type DoctorService } from './modules/doctors/doctor.service.js';
 import { MongoPatientRepository } from './modules/patients/patient.repository.js';
@@ -14,6 +19,7 @@ async function initializeDatabase(): Promise<{
   database: Database;
   patients: PatientService;
   doctors: DoctorService;
+  appointments: AppointmentService;
 }> {
   const database = await connectDatabase({
     uri: env.mongodbUri,
@@ -23,12 +29,20 @@ async function initializeDatabase(): Promise<{
   try {
     const patientRepository = new MongoPatientRepository(database.db);
     const doctorRepository = new MongoDoctorRepository(database.db);
-    await Promise.all([patientRepository.ensureIndexes(), doctorRepository.ensureIndexes()]);
+    const appointmentRepository = new MongoAppointmentRepository(database.db);
+    await Promise.all([
+      patientRepository.ensureIndexes(),
+      doctorRepository.ensureIndexes(),
+      appointmentRepository.ensureIndexes(),
+    ]);
+
+    const patients = new PatientProfileService(patientRepository);
 
     return {
       database,
-      patients: new PatientProfileService(patientRepository),
+      patients,
       doctors: new DoctorManagementService(doctorRepository),
+      appointments: new AppointmentManagementService(appointmentRepository, patients),
     };
   } catch (error) {
     await database.close().catch(() => undefined);
@@ -50,8 +64,9 @@ async function start(): Promise<void> {
   let database: Database;
   let patients: PatientService;
   let doctors: DoctorService;
+  let appointments: AppointmentService;
   try {
-    ({ database, patients, doctors } = await initializeDatabase());
+    ({ database, patients, doctors, appointments } = await initializeDatabase());
   } catch (error) {
     console.error(
       `Failed to initialize MongoDB: ${redactMongoError(error, env.mongodbUri)}`,
@@ -64,6 +79,7 @@ async function start(): Promise<void> {
     auth,
     patients,
     doctors,
+    appointments,
     staffUids: env.staffUids,
   });
   let shuttingDown = false;

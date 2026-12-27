@@ -1,4 +1,10 @@
 import { mock } from 'node:test';
+import type { AppointmentService } from '../src/modules/appointments/appointment.service.js';
+import type {
+  Appointment,
+  CreateAppointmentInput,
+  StaffAppointmentStatus,
+} from '../src/modules/appointments/appointment.types.js';
 import type { DoctorService } from '../src/modules/doctors/doctor.service.js';
 import type { CreateDoctorInput, Doctor, UpdateDoctorInput } from '../src/modules/doctors/doctor.types.js';
 import type { PatientProfile } from '../src/modules/patients/patient.types.js';
@@ -33,4 +39,35 @@ export function createMockDoctorService() {
       throw new Error('DoctorService.updateDoctor not stubbed');
     }),
   } satisfies DoctorService;
+}
+
+export function createMockAppointmentService() {
+  return {
+    bookAppointment: mock.fn(
+      async (_firebaseUid: string, _input: CreateAppointmentInput): Promise<Appointment> => {
+        throw new Error('AppointmentService.bookAppointment not stubbed');
+      },
+    ),
+    listMyAppointments: mock.fn(async (_firebaseUid: string): Promise<Appointment[]> => {
+      throw new Error('AppointmentService.listMyAppointments not stubbed');
+    }),
+    getMyAppointment: mock.fn(
+      async (_firebaseUid: string, _appointmentId: string): Promise<Appointment> => {
+        throw new Error('AppointmentService.getMyAppointment not stubbed');
+      },
+    ),
+    cancelMyAppointment: mock.fn(
+      async (_firebaseUid: string, _appointmentId: string): Promise<Appointment> => {
+        throw new Error('AppointmentService.cancelMyAppointment not stubbed');
+      },
+    ),
+    listAllAppointments: mock.fn(async (): Promise<Appointment[]> => {
+      throw new Error('AppointmentService.listAllAppointments not stubbed');
+    }),
+    updateAppointmentStatus: mock.fn(
+      async (_appointmentId: string, _status: StaffAppointmentStatus): Promise<Appointment> => {
+        throw new Error('AppointmentService.updateAppointmentStatus not stubbed');
+      },
+    ),
+  } satisfies AppointmentService;
 }

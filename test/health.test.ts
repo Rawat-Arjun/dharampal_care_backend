@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, describe, it, mock } from 'node:test';
 import { buildApp } from '../src/app.js';
-import { createMockDoctorService, createMockPatientService } from './helpers.js';
+import { createMockAppointmentService, createMockDoctorService, createMockPatientService } from './helpers.js';
 
 const auth = {
   verifyIdToken: async () => ({ uid: 'test-user' }),
@@ -14,6 +14,7 @@ describe('health endpoints', () => {
     auth,
     patients: createMockPatientService(),
     doctors: createMockDoctorService(),
+    appointments: createMockAppointmentService(),
     staffUids: new Set(),
   });
 
@@ -63,6 +64,7 @@ describe('health endpoints', () => {
       auth,
       patients: createMockPatientService(),
       doctors: createMockDoctorService(),
+      appointments: createMockAppointmentService(),
       staffUids: new Set(),
     });
 
