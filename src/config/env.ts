@@ -5,11 +5,13 @@ export type NodeEnv = 'development' | 'production' | 'test';
 export interface EnvConfig {
   port: number;
   nodeEnv: NodeEnv;
+  mongodbUri: string;
+  mongodbDbName: string;
 }
 
 const VALID_NODE_ENVS: readonly NodeEnv[] = ['development', 'production', 'test'];
 
-function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
+export function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
   const rawPort = source.PORT ?? '3000';
   const port = Number(rawPort);
 
@@ -24,9 +26,25 @@ function parseEnv(source: NodeJS.ProcessEnv = process.env): EnvConfig {
     );
   }
 
+  const mongodbUri = source.MONGODB_URI?.trim();
+  if (!mongodbUri) {
+    throw new Error('MONGODB_URI is required.');
+  }
+  // Never include the URI value in error messages; it may contain credentials.
+  if (!/^mongodb(\+srv)?:\/\//.test(mongodbUri)) {
+    throw new Error('MONGODB_URI must start with mongodb:// or mongodb+srv://.');
+  }
+
+  const mongodbDbName = source.MONGODB_DB_NAME?.trim();
+  if (!mongodbDbName) {
+    throw new Error('MONGODB_DB_NAME is required.');
+  }
+
   return {
     port,
     nodeEnv: rawNodeEnv as NodeEnv,
+    mongodbUri,
+    mongodbDbName,
   };
 }
 
